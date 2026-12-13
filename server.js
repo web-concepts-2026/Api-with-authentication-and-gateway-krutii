@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import path from "node:path";
-import {signToken} from "./jwt.js";
+import {signToken,verifyToken} from "./jwt.js";
 
 const app = Fastify();
 app.register(fastifyStatic, {root: path.resolve("public")});
@@ -16,6 +16,18 @@ app.post("/auth", async function (request, reply){
   }
   reply.code(401);
   return {error:"wrong login or password"};
+});
+
+app.addHook("onRequest", async function (request, reply){
+  if (request.url.startsWith("/api/")){
+    const header = request.headers.authorization || "";
+    const token = header.replace("Bearer ", "");
+    const now = Math.floor(Date.now() / 1000);
+
+    if (!header.startsWith("Bearer ") || !verifyToken(token, process.env.JWT_SECRET, now)){
+      return reply.code(401).send({error: "unauthorized"});
+    }
+  }
 });
 
 app.listen({port: 3000});
