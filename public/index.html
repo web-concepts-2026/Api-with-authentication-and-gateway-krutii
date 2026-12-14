@@ -22,7 +22,19 @@
     </div>
   </header>
 
-  <main class="container">
+  <!-- <main class="container"> -->
+  
+    <form id="login-form" class="container">
+    <input name="login" placeholder="Login">
+    <input name="password" type="password" placeholder="Password">
+    <button class="btn btn-primary">Log in</button>
+    <p id="login-error" class="status error"></p>
+  </form>
+
+  <main class="container" id="app-view">
+    <p>User :: <span id="user-name"></span>
+      <button type="button" class="btn btn-sm" id="logout-btn">Log out</button>
+    </p>
 
     <p id="status" class="status"></p>
 

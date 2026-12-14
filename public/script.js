@@ -121,9 +121,13 @@ function updatePagination(){
 async function loadProducts(page){
   statusText.textContent = "Loading............................";
   try{
-    const response = await fetch(`https://http-api-1.zavhorodnii.org/api/products?page=${page}&limit=10`);
-    if(!response.ok){
-      throw new Error("Request failed");
+        const response = await fetch(`/api/products?page=${page}&limit=10`, {
+      headers: {Authorization: "Bearer " + localStorage.getItem("token")}
+    });
+    if(response.status === 401){
+      localStorage.removeItem("token");
+      location.reload();
+      return;
     }
 
     const json = await response.json();
@@ -153,4 +157,46 @@ nextButton.addEventListener("click", function(){
 });
 
 
-loadProducts(1);
+const loginForm = document.getElementById("login-form");
+const appView = document.getElementById("app-view");
+const userName = document.getElementById("user-name");
+const loginError = document.getElementById("login-error");
+const logoutButton = document.getElementById("logout-btn");
+
+const token = localStorage.getItem("token");
+
+if (token){
+  const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  const payload = JSON.parse(atob(base64));
+  userName.textContent = payload.login;
+  loginForm.hidden = true;
+  loadProducts(1);
+}
+else{
+  appView.hidden = true;
+}
+
+loginForm.addEventListener("submit", async function(event){
+  event.preventDefault();
+  const data = {login: loginForm.login.value, password: loginForm.password.value};
+
+  const response = await fetch("/auth", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  });
+
+  if (response.ok){
+    const json = await response.json();
+    localStorage.setItem("token", json.token);
+    location.reload();
+  }
+  else{
+    loginError.textContent = "Wrong login or password";
+  }
+});
+
+logoutButton.addEventListener("click", function(){
+  localStorage.removeItem("token");
+  location.reload();
+});
