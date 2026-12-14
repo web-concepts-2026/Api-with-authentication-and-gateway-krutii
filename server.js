@@ -30,5 +30,19 @@ app.addHook("onRequest", async function (request, reply){
   }
 });
 
+app.get("/api/products", async function(request, reply){
+  try{
+    const response = await fetch(process.env.API_BASE_URL + "/products?" + new URLSearchParams(request.query));
+    if (!response.ok){
+      throw new Error();
+    }
+    return await response.json();
+  }
+  catch{
+    reply.code(502);
+    return {error: "external api error"};
+  }
+});
+
 app.listen({port: 3000});
 console.log("Server :: http://localhost:3000");
